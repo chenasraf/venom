@@ -15,8 +15,8 @@ importers:
         specifier: ^17.4.2
         version: 17.4.2
       megahal.js:
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       mongodb:
         specifier: ^7.3.0
         version: 7.3.0
@@ -962,8 +962,8 @@ packages:
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
 
-  megahal.js@1.1.0:
-    resolution: {integrity: sha512-Ktapn8THtIHYNN2XqTQmwNHuJbGesLWWhd+GomHvO4h2gm2rXKv3Tc5sazDyGjIzIKfObKbNRheyhEzIpaj3cQ==}
+  megahal.js@1.2.0:
+    resolution: {integrity: sha512-ICelEdJzsLmoyc6h0irwGApgu+XYVkH5P8hAJr5bBN9hGbHqE5XtvJFSHzETK1Ugp/VI9Qf/09FtaEEs8sfUeg==}
 
   memory-pager@1.5.0:
     resolution: {integrity: sha512-ZS4Bp4r/Zoeq6+NLJpP+0Zzm0pR8whtGPf1XExKLJBAczGMnSi3It14OiNCStjQjM6NU1okjQGSxgEZN8eBYKg==}
@@ -2295,7 +2295,7 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
-  megahal.js@1.1.0:
+  megahal.js@1.2.0:
     dependencies:
       jszip: 3.10.1
 

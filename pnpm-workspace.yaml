@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - megahal.js@1.1.0
+  - megahal.js@1.2.0

@@ -8,6 +8,7 @@ import type { MegaHALOptions } from 'megahal.js/megahal'
 export const MEGAHAL_OPTIONS: MegaHALOptions = {
   personality: 'venom',
   order: 3,
+  scoring: 'c',
   // reply() blocks the event loop for this long, so it only runs when the bot is about to answer.
   timeout: 500,
 }
