@@ -3,11 +3,15 @@ import { logger } from '@/core/logger'
 import {
   chatterChance,
   getMegahalBrainSize,
+  getScoring,
   isMuted,
   megahal,
   reloadSettings,
   saveBrain,
+  Scoring,
+  SCORING_MODES,
   setMuted,
+  setScoring,
 } from '@/core/megahal'
 import { CHAT_TRIGGERS, DEFAULT_COMMAND_PREFIX } from '@/env'
 import { isWhitelisted, manipulateWhitelist } from '@/lib/whitelist'
@@ -32,6 +36,8 @@ export default command({
       `guild/channel (see \`${DEFAULT_COMMAND_PREFIX}help whitelist\` for more information (admins only).`,
     `\`${DEFAULT_COMMAND_PREFIX}chat train <lines>\` - feed megahal multiple lines to train (admins only)`,
     `\`${DEFAULT_COMMAND_PREFIX}chat reload-settings\` - reload settings after a change (admins only)`,
+    `\`${DEFAULT_COMMAND_PREFIX}chat scoring [ruby|c]\` - show or switch how replies are picked: ` +
+      '`ruby` favours short replies, `c` favours longer on-topic ones like classic MegaHAL (switching is admins only)',
   ],
   execute: async (message, args) => {
     if (!args.length) {
@@ -85,6 +91,25 @@ export default command({
           .filter(Boolean)
         await megahal.train(lines)
         message.reply('Trained successfully')
+        break
+      }
+      case 'scoring': {
+        const value = args[1]?.trim().toLowerCase()
+        if (!value) {
+          message.reply(`Reply scoring is \`${getScoring()}\``)
+          break
+        }
+        if (!SCORING_MODES.includes(value as Scoring)) {
+          message.reply(`Scoring must be one of: \`${SCORING_MODES.join('`, `')}\``)
+          break
+        }
+        const isAdmin = await isAdministrator(message.member!)
+        if (!isAdmin) {
+          message.reply('You are not allowed to do that!')
+          break
+        }
+        await setScoring(value as Scoring)
+        message.reply(`Reply scoring set to \`${value}\``)
         break
       }
       case 'reload-settings':

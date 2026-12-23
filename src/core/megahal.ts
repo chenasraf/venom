@@ -8,7 +8,10 @@ import { isWhitelisted } from '@/lib/whitelist'
 import { chatInput } from '@/lib/chat-input'
 import { MEGAHAL_OPTIONS } from '@/lib/megahal-options'
 import '@/lib/venom-personality'
-import { getSetting } from '@/lib/settings'
+import { getSetting, setSetting } from '@/lib/settings'
+
+export type Scoring = 'ruby' | 'c'
+export const SCORING_MODES: Scoring[] = ['ruby', 'c']
 
 //--------------------------------------------------------------------------------
 // Consts
@@ -27,6 +30,7 @@ const msgCount: Record<string, number> = {}
 let saveRate: number = 0
 let totalMsgCount = 0
 export let chatterChance: number = DEFAULT_CHATTER_CHANCE
+let scoring: Scoring = MEGAHAL_OPTIONS.scoring ?? 'ruby'
 
 logger.log('Initializing MegaHAL')
 export let megahal: MegaHAL
@@ -35,7 +39,7 @@ loadBrain()
 
 async function loadMegaHAL() {
   const start = Date.now()
-  megahal ??= new MegaHAL(MEGAHAL_OPTIONS)
+  megahal ??= new MegaHAL({ ...MEGAHAL_OPTIONS, scoring })
   loaded = true
   const duration = Date.now() - start
   logger.log('MegaHAL initialized in', duration, 'ms')
@@ -59,6 +63,20 @@ async function loadBrain() {
 export async function reloadSettings() {
   saveRate = (await getSetting<number>('chat.brainSaveRate')) ?? DEFAULT_SAVE_RATE
   chatterChance = (await getSetting<number>('chat.chatterChance')) ?? DEFAULT_CHATTER_CHANCE
+  const storedScoring = await getSetting<Scoring | undefined>('chat.scoring')
+  scoring = storedScoring && SCORING_MODES.includes(storedScoring) ? storedScoring : scoring
+  if (megahal) megahal.scoring = scoring
+}
+
+export function getScoring(): Scoring {
+  return scoring
+}
+
+export async function setScoring(value: Scoring) {
+  logger.log('Setting MegaHAL scoring to', value)
+  scoring = value
+  megahal.scoring = value
+  await setSetting('chat.scoring', value)
 }
 
 export async function saveBrain() {
