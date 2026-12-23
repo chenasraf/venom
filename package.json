@@ -29,7 +29,7 @@
   "dependencies": {
     "discord.js": "^14.26.4",
     "dotenv": "^17.4.2",
-    "megahal.js": "^1.0.3",
+    "megahal.js": "^1.1.0",
     "mongodb": "^7.3.0",
     "nanoid": "^5.1.11",
     "winston": "^3.19.0"

@@ -1,12 +1,12 @@
 import Discord from 'discord.js'
 import MegaHAL from 'megahal.js'
 import { logger } from './logger'
-import { CHAT_TRIGGERS } from '@/env'
 import path from 'node:path'
 import { fileExists, getFileSize } from '@/utils/file_utils'
 import { formatBytes } from '@/utils/string_utils'
 import { isWhitelisted } from '@/lib/whitelist'
-import { replaceUserMentions } from '@/utils/discord_utils'
+import { chatInput } from '@/lib/chat-input'
+import { MEGAHAL_OPTIONS } from '@/lib/megahal-options'
 import '@/lib/venom-personality'
 import { getSetting } from '@/lib/settings'
 
@@ -35,7 +35,7 @@ loadBrain()
 
 async function loadMegaHAL() {
   const start = Date.now()
-  megahal ??= new MegaHAL('venom')
+  megahal ??= new MegaHAL(MEGAHAL_OPTIONS)
   loaded = true
   const duration = Date.now() - start
   logger.log('MegaHAL initialized in', duration, 'ms')
@@ -102,12 +102,7 @@ export async function trainMegahal(message: Discord.Message, replyChance: number
   const key = msgCountKey(message)
   msgCount[key]! += 1
   totalMsgCount += 1
-  const unprefixedInput = CHAT_TRIGGERS.reduce(
-    (msg, trigger) =>
-      msg.toLowerCase().startsWith(trigger.toLowerCase()) ? msg.substring(trigger.length) : msg,
-    message.content,
-  )
-  const input = replaceUserMentions(message, unprefixedInput)
+  const input = chatInput(message)
   logger.debug('Learning from message:', JSON.stringify(input))
 
   if (totalMsgCount >= saveRate) {
@@ -117,18 +112,22 @@ export async function trainMegahal(message: Discord.Message, replyChance: number
 
   logger.debug('Total unsaved messages:', totalMsgCount)
 
-  const response = megahal.reply(input)
-
-  if (Math.random() < replyChance && !isMuted()) {
-    const isSameAsChatter = replyChance === chatterChance
-    const replyIsForced = replyChance >= 1
-    const isTrigger = replyIsForced && !isSameAsChatter
-    const prefix = isTrigger ? 'Manual reply triggered,' : 'Chatter chance reached,'
-
-    logger.log(prefix, 'replying:', JSON.stringify(response))
-    message.reply(response.replace(/<error>/g, ''))
-    msgCount[key]! = 0
+  // Generating a reply blocks for the configured timeout, so only generate one when it will be sent.
+  const willReply = Math.random() < replyChance && !isMuted()
+  if (!willReply) {
+    await megahal.train([input])
+    return
   }
+
+  const response = megahal.reply(input)
+  const isSameAsChatter = replyChance === chatterChance
+  const replyIsForced = replyChance >= 1
+  const isTrigger = replyIsForced && !isSameAsChatter
+  const prefix = isTrigger ? 'Manual reply triggered,' : 'Chatter chance reached,'
+
+  logger.log(prefix, 'replying:', JSON.stringify(response))
+  message.reply(response.replace(/<error>/g, ''))
+  msgCount[key]! = 0
 }
 
 function msgCountKey(message: Discord.Message<boolean>) {
