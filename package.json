@@ -6,6 +6,7 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "nodemon --exec tsx src/index.ts",
+    "retrain": "tsx src/scripts/retrain.ts",
     "bot": "src/scripts/systemctl.zsh bot",
     "db": "src/scripts/systemctl.zsh db",
     "logs": "pnpm bot logs",
